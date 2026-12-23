@@ -8,7 +8,7 @@ const AUTH = 'https://login.microsoftonline.com/common/oauth2/v2.0'
 const SCOPES = 'offline_access User.Read Mail.ReadWrite Mail.Send'
 export function graphMessage(m: any): Mail {
  const addr = (r: any) => r?.emailAddress?.name ? `${r.emailAddress.name} <${r.emailAddress.address}>` : r?.emailAddress?.address || ''
- return { id: m.id, threadId: m.id, subject: m.subject || '(Без темы)', from: addr(m.from), to: (m.toRecipients || []).map(addr).join(', '), date: m.receivedDateTime || m.sentDateTime || '', snippet: m.bodyPreview || '', labels: [...(!m.isRead ? ['UNREAD'] : []), ...(m.flag?.flagStatus === 'flagged' ? ['STARRED'] : []), ...(m.isDraft ? ['DRAFT'] : [])], body: m.body?.content?.slice(0, 100000), messageId: m.internetMessageId, replyTo: (m.replyTo || []).map(addr).join(', '), webUrl: m.webLink }
+ return { id: m.id, threadId: m.id, subject: m.subject || '(Без темы)', from: addr(m.from), to: (m.toRecipients || []).map(addr).join(', '), date: m.receivedDateTime || m.sentDateTime || '', snippet: m.bodyPreview || '', labels: [...(!m.isRead ? ['UNREAD'] : []), ...(m.flag?.flagStatus === 'flagged' ? ['STARRED'] : []), ...(m.isDraft ? ['DRAFT'] : [])], body: m.body?.content?.slice(0, 100000) ?? '', messageId: m.internetMessageId ?? '', replyTo: (m.replyTo || []).map(addr).join(', '), webUrl: m.webLink ?? '' }
 }
 export default function activate(orca: OrcaWorkerApi) {
  let timer: ReturnType<typeof setTimeout> | undefined; let generation = 0; let auth = ''; let error = ''; let refreshing: Promise<any> | undefined
