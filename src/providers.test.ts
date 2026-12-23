@@ -16,6 +16,17 @@ test('Microsoft mapping preserves unread, draft and flagged status', () => {
  assert.deepEqual(m.labels, ['UNREAD', 'STARRED', 'DRAFT']); assert.equal(m.body, 'Hello')
 })
 
+test('Outlook list messages survive JSON transport without a body or optional metadata', () => {
+ const messages = [
+  graphMessage({ id: 'one', bodyPreview: 'Preview', internetMessageId: '<one@example.com>', webLink: 'https://outlook.live.com/' }),
+  graphMessage({ id: 'two' })
+ ]
+ assert.deepEqual(JSON.parse(JSON.stringify(messages)), messages)
+ assert.equal(messages[0].snippet, 'Preview')
+ assert.equal(messages[0].messageId, '<one@example.com>')
+ assert.equal(messages[0].webUrl, 'https://outlook.live.com/')
+})
+
 test('accounts preserve legacy Gmail tokens and bind review tickets to their account', async () => {
  const host = mockHost({ capabilities: ['secrets:own'], results: { 'secrets.protection': { status: 'os-keyring' } }, secrets: { token: JSON.stringify({ email: 'original@example.com', access_token: 'original', expires: Date.now() + 3600000 }) } })
  const worker = await mountWorker(accounts, { host })
